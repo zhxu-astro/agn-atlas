@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Active galactic nucleus · Interactive atlas</title>
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/observations.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <link rel="icon" href="data:,">
+</head>
+<body data-theme="light">
+  <header class="app-header">
+    <div class="wordmark"><span class="mark"></span> AGN ATLAS <span class="small-divider">/</span> <span id="atlasSection">UNIFIED MODEL</span></div>
+    <div class="header-actions">
+      <button id="openObservations" type="button" aria-haspopup="dialog" aria-controls="observationArchive">Observation archive</button>
+      <button id="devToggle" type="button" aria-pressed="false">Developer mode</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div class="stage-heading"><h1>Active galactic nucleus</h1>
+      <section id="lessonSteps" lang="en" aria-label="Guided lesson" hidden>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="lessonCount" class="lesson-count"></div>
+          <h2 id="lessonTitle"></h2>
+          <p id="lessonText"></p>
+        </div>
+        <div id="tidalViews" role="group" aria-label="Tidal view" hidden>
+          <button type="button" value="orbit" aria-pressed="false">Orbit</button><button type="button" value="star" aria-pressed="false">Stellar close-up</button>
+        </div>
+        <div class="lesson-slider" id="overflowWidthControl" hidden>
+          <label for="overflowWidth">Stream width</label><output for="overflowWidth" id="overflowWidthValue">1.5×</output>
+          <input id="overflowWidth" type="range" min="0.5" max="3" step="0.1" value="1.5">
+        </div>
+        <div class="lesson-slider" id="growthMixControl" hidden>
+          <label for="growthMix">Mixing efficiency</label><output for="growthMix" id="growthMixValue"></output>
+          <input id="growthMix" type="range" min="0" max="100" step="1" value="70">
+        </div>
+        <nav aria-label="Lesson navigation" class="lesson-navigation">
+          <button id="lessonPrev" type="button">← Back</button>
+          <button id="lessonReplay" type="button" hidden>Replay</button>
+          <button id="lessonNext" type="button">Next →</button>
+        </nav>
+      </section>
+      <div id="agnReadout" hidden>
+        <div class="agn-feature"><span id="agnRegion"></span><span id="agnDistance"></span></div>
+        <div class="agn-context"><span id="agnScaleNote"></span><span id="agnInclination"></span></div>
+        <button type="button" id="illustratedView" hidden>Return to illustrated view</button>
+      </div>
+    </div>
+    <div id="webgl"></div><div id="labels" aria-hidden="true"></div>
+    <aside id="lumLegend" class="lum-legend" aria-label="Luminosity and Eddington classes">
+        <div class="lum-title">LUMINOSITY / EDDINGTON</div>
+        <div class="lum-row"><i class="lum-swatch negligible"></i><span>L/L<sub>Edd</sub> &lt; 0.01</span><b>negligible</b></div>
+        <div class="lum-row"><i class="lum-swatch sub"></i><span>0.01–0.3</span><b>sub-Eddington</b></div>
+        <div class="lum-row"><i class="lum-swatch near"></i><span>0.3–1</span><b>near-Eddington</b></div>
+        <div class="lum-row"><i class="lum-swatch super"></i><span>&gt; 1</span><b>super-Eddington</b></div>
+        <div class="lum-row"><i class="lum-swatch transient"></i><span>—</span><b>transient</b></div>
+        <div class="lum-formula">L<sub>Edd</sub> = 1.26e38 (M/M<sub>☉</sub>) erg s<sup>-1</sup></div>
+        <div class="lum-note">Halos show luminosity relative to the Eddington limit. The AGN disk is bright in absolute terms at Γ ≈ 0.1. The collision marks a transient event. No steady super-Eddington source is shown. Values are illustrative.</div>
+      </aside>
+      <aside id="legend"><span><i class="key teal"></i> Stellar envelope</span><span><i class="key coral"></i> Stellar core</span><span><i class="key ink"></i> Black hole</span></aside>
+      <div class="controls">
+      <select id="componentSelect" aria-label="Scene component"><option value="agn">AGN unified model</option><option value="overview">Stellar evolution overview</option><option value="growth">Growth &amp; core fuel</option><option value="merger">Successive stellar mergers</option><option value="tides">Runaway tidal inflation</option><option value="compact">Compact star</option><option value="disk">Disk &amp; central BH</option></select>
+      <div id="agnFlightControls" hidden>
+        <button type="button" id="flightToggle">Fly inward</button>
+        <label class="flight-track"><span>Outer</span><input id="flightProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="Camera position along the flight path"><span>Core</span></label>
+      </div>
+      <button id="posterCamera" class="active">Poster view</button>
+      <button id="threeQuarter">Explore 3D</button>
+      <details class="view-options"><summary>View options</summary><div class="extra-controls">
+      <label id="agnScaleControl" hidden>Scale <select id="agnScale"><option value="illustrated">Illustrated view</option><option value="physical">True-scale comparison</option></select></label>
+      <button type="button" id="lessonToggle" hidden>Full diagram</button>
+      <button id="themeToggle">Ink theme</button>
+      <button id="flowToggle">Flow: off</button>
+        <button id="lumToggle">Brightness: on</button>
+
+      <button id="labelToggle">Labels on</button>
+      <button id="frameToggle">Column frame</button>
+      <button id="surfaceToggle">Matte surface</button>
+      </div></details>
+    </div>
+    <div id="loading">Opening the atlas…</div>
+  </main>
+  <footer><span>Schematic evolutionary channels · Tidal-inflation branch: this work</span><span>SCHEMATIC · NOT TO SCALE</span></footer>
+  <dialog id="observationArchive" lang="en" aria-labelledby="archiveTitle">
+    <header class="archive-toolbar">
+      <h2 id="archiveTitle">Observation archive</h2>
+      <button class="archive-close" type="button" autofocus>Back to model <span aria-hidden="true">×</span></button>
+    </header>
+    <div class="archive-scroll">
+      <nav class="archive-objects" aria-label="Observed objects"></nav>
+      <article class="archive-article" aria-labelledby="archiveHeadline">
+        <div class="archive-heading">
+          <p class="archive-object" lang="en"></p>
+          <h3 id="archiveHeadline"></h3>
+        </div>
+        <figure class="archive-figure">
+          <a class="archive-full-image" target="_blank" rel="noopener" aria-label="Open the full observation image in a new tab"><img id="archiveImage" decoding="async" alt=""></a>
+          <figcaption><span class="archive-caption"></span><span class="archive-credit"></span></figcaption>
+        </figure>
+        <section class="archive-data">
+          <h4>Observation details</h4>
+          <dl></dl>
+          <p class="archive-observed"></p>
+        </section>
+        <section class="archive-interpretation">
+          <h4>Interpretation</h4>
+          <p class="archive-inference"></p>
+          <h4>Connection to the model</h4>
+          <p class="archive-limit"></p>
+        </section>
+        <section class="archive-references" aria-label="Sources"><h4>Sources</h4><ul></ul></section>
+      </article>
+    </div>
+  </dialog>
+  <script>
+      import('./src/main.js').then(() => import('./src/observations.js')).catch(error => {
+        document.querySelector('#loading').textContent = 'The atlas could not start. ' + error.message;
+        console.error(error);
+      });
+  </script>
+</body>
+</html>

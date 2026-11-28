@@ -3,20 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-oIBT0iNyWPmEeUzz/YRy0+ePzPaKoR6yOCMTPcLNlBM=' 'sha256-T2w/AspdPnm2QYshBUkbAYBS4ov35rzTW8LUbBi7XAw='; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Active galactic nucleus · Interactive atlas</title>
-  <link rel="stylesheet" href="src/style.css">
-  <link rel="stylesheet" href="src/observations.css">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <link rel="stylesheet" href="src/style.css" integrity="sha256-7THzI/F8qh1qosps0SfY6KeY/y1GIT+w6OQyAiW1mmg=">
+  <link rel="stylesheet" href="src/observations.css" integrity="sha256-nH0j3t3zNhmggg5hrw2wmpMNoZhRcKWrSzqoij00nYU=">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"},"integrity":{"./src/agn_environment.js":"sha256-29hdDFEo14qQGovM6oO2kIo596nVeLIRdG+lz161ROg=","./src/agn_flight.js":"sha256-9Sf2ACxDvOphAc0rxAM1zcpNicyFwQISnq6H8fG0MPM=","./src/agn_scales.js":"sha256-40lBUbRVVbqc7Y3V1j5tt6X8vK6o1N/txJe6WEKNDxA=","./src/agn_sky.js":"sha256-GVFB3xEpUZRuar8CEBAf5X/gG/LCobdU/fMJ3BtMa3o=","./src/ambient_music.js":"sha256-et5wwTFGH8Kjf9mt4yjecWneq7qcP6pmz8GqOh1sLeY=","./src/bh_orbits.js":"sha256-OF6ZXjoXvzRBSPJPyzNMJelnPlDhJevRt25Nj+ykdME=","./src/blackhole_effects.js":"sha256-ENUv3Tb5H7j2vco4Lf+g8qqHnCM784h+fkdCfThqRQg=","./src/gas_streams.js":"sha256-PtsL7T6ZpLgKV7b5ir4A1tz5n8UXEViPiFnEOeDEKGs=","./src/growth_fuel.js":"sha256-dUO+kVAqZbXCixnsinKjJkNIRBQmFliZOcnYWA8w64M=","./src/inflation_lesson.js":"sha256-tJnIc3tjKxFqes9JWYHMcUAzHct19fbvBdldEHBbaV0=","./src/luminosity.js":"sha256-4kYafVWCcgvMN3YdYdvY/gVPzVtUwGuAz1S8SS2oXSU=","./src/main.js":"sha256-39s7fromxsAOQnvN+yK04TZDbI0rYDPZSNzJDuPHDWI=","./src/merger_lesson.js":"sha256-9l7uUOfvdoheuj1/57IMhgKfXZaru5lvH2mJDdht7Jk=","./src/observation_records.js":"sha256-4RGr2riRqwLvNNd513CEYV/ldoZD6Y6E8Vxrw/GNXFE=","./src/observations.js":"sha256-4iWUR0exG0e1AEMw0SXyKqbkwSG7hqX+djSRf74zS1Q=","./src/scene_layout.js":"sha256-HkMywh5diuNwZ/IUNn14yaXtiTowi/6uUIANwX4kkIw=","./src/stellar_materials.js":"sha256-ZBwgTZfHKxv5z1HKCjwTdG3DC03RotzYSoX4JPDw1tE=","./src/stellar_structure.js":"sha256-2B4qWBSvStbB1jlc3pTBGRWseXPN2cnLxuqPmqTA++k=","./src/tidal_geometry.js":"sha256-QlB9s5S0lOm8sWIc9QN+tZh6KjmPAi6doYa8VStpFQQ=","./src/tidal_orbit_lesson.js":"sha256-sFyo8eWTPDGnvkMIgWtf/dEC2QbS5VT4gF18Vsn0zDI=","./src/tidal_overflow.js":"sha256-lNgdNzK4BrjxitGT0LkgTe0TBsPdQT6cBSd0UJhqYKc=","./vendor/OrbitControls.js":"sha256-uXh5x0gXC6res/uEzqH/30Z04oPcBgQvNOKsuVp2BCw=","./vendor/three.core.js":"sha256-6wd9JBf2HT5tkmTDF8q8TqNXae1rCrUzBnKSpVB4TCA=","./vendor/three.module.js":"sha256-yCEcaTRdLplJ3HqKyWk4BJeqBgClqKxqRZyM0C3Zy4o="}}</script>
   <link rel="icon" href="data:,">
 </head>
-<body data-theme="light">
+<body data-theme="dark">
   <header class="app-header">
     <div class="wordmark"><span class="mark"></span> AGN ATLAS <span class="small-divider">/</span> <span id="atlasSection">UNIFIED MODEL</span></div>
     <div class="header-actions">
+      <button type="button" id="papersButton" popovertarget="papers">Papers</button>
       <button id="openObservations" type="button" aria-haspopup="dialog" aria-controls="observationArchive">Observation archive</button>
-      <button id="devToggle" type="button" aria-pressed="false">Developer mode</button>
     </div>
   </header>
+  <section id="papers" popover aria-labelledby="papersTitle">
+    <h2 id="papersTitle">Research behind the atlas</h2>
+    <ul>
+      <li><a href="https://doi.org/10.3847/1538-4357/ae2271" target="_blank" rel="noopener">Stellar Evolution with Radiative Feedback in AGN Disks</a><small>Xu, Chen &amp; Lin · Growth and feedback</small></li>
+      <li><a href="https://doi.org/10.1088/1674-4527/adfeb9" target="_blank" rel="noopener">The Fate of Stars Embedded in AGN Disks is Determined by an Internal Mixing Threshold</a><small>Xu et al. · Core fuel and mixing</small></li>
+      <li><a href="https://arxiv.org/abs/2608.00242" target="_blank" rel="noopener">Stellar mergers and chemical element mixing: implications for metamorphic stellar evolution in AGN disks</a><small>Shi et al. · Mergers and the evolution overview</small></li>
+      <li><a href="https://arxiv.org/abs/2608.27596" target="_blank" rel="noopener">Formation of black hole stars via star–black hole collisions</a><small>Shi et al. · Star–black hole encounters</small></li>
+    </ul>
+    <button type="button" popovertarget="papers" popovertargetaction="hide">Close</button>
+  </section>
   <main id="stage">
     <div class="stage-heading"><h1>Active galactic nucleus</h1>
       <section id="lessonSteps" lang="en" aria-label="Guided lesson" hidden>
@@ -45,6 +57,7 @@
       <div id="agnReadout" hidden>
         <div class="agn-feature"><span id="agnRegion"></span><span id="agnDistance"></span></div>
         <div class="agn-context"><span id="agnScaleNote"></span><span id="agnInclination"></span></div>
+        <button type="button" id="enterOverview" hidden>Explore stellar evolution →</button>
         <button type="button" id="illustratedView" hidden>Return to illustrated view</button>
       </div>
     </div>
@@ -71,6 +84,7 @@
       <details class="view-options"><summary>View options</summary><div class="extra-controls">
       <label id="agnScaleControl" hidden>Scale <select id="agnScale"><option value="illustrated">Illustrated view</option><option value="physical">True-scale comparison</option></select></label>
       <button type="button" id="lessonToggle" hidden>Full diagram</button>
+      <button type="button" id="musicToggle" aria-pressed="false">Music: off</button>
       <button id="themeToggle">Ink theme</button>
       <button id="flowToggle">Flow: off</button>
         <button id="lumToggle">Brightness: on</button>

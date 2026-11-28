@@ -1,5 +1,5 @@
+import './ambient_music.js';
 import * as THREE from 'three';
-import { createDevEditor } from './dev_editor.js';
 import { bindSceneLayout } from './scene_layout.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { createTidalOverflow } from './tidal_overflow.js';
@@ -17,7 +17,7 @@ import { createAGNEnvironment } from './agn_environment.js';
 import { createAGNFlight } from './agn_flight.js';
 import * as physicalScales from './agn_scales.js';
 
-let devEditor=null,overflowFlow=null;
+let overflowFlow=null;
 const defaultSettings=Object.freeze({dynamo:1,wind:1,spin:1,beaming:1,jet:1,jetLength:1,dustDensity:1,nlrBrightness:1,skyBrightness:1,flowSpeed:1,keyLight:3});
 const modelSettings={...defaultSettings};
 const params=new URLSearchParams(location.search);
@@ -50,7 +50,7 @@ function displayWidth(value){
 }
 const linkedTidalIndex=params.has('step')?Math.max(0,Number(params.get('step'))-1):Math.max(0,orbitStages.findIndex(stage=>stage.stage===params.get('stage')));
 const initialMode=isTidalMode(requestedMode)?(params.get('poster')==='1'&&!params.has('step')&&!tidalViewPreference?'tides':tidalRenderMode(linkedTidalIndex)):requestedMode;
-const state={scale:params.get('scale')==='physical'?'physical':'illustrated',theme:params.get('theme')==='dark'?'dark':params.get('theme')==='light'||initialMode==='agn'?'light':'dark',labels:params.get('labels')!=='0',labelMode:params.get('detail')==='1'?'full':'poster',mode:initialMode,layout:params.get('layout')==='column'?'column':'catalog',tidalStage:['compact','inflating','overflow'].includes(params.get('stage'))?params.get('stage'):'overflow',surface:params.get('surface')!=='matte',poster:params.get('poster')==='1',luminosity:params.get('lum')!=='0',animate:params.get('flow')==='1'||(params.get('poster')!=='1'&&params.get('animate')!=='0'&&params.get('flow')!=='0'),ready:false};
+const state={scale:params.get('scale')==='physical'?'physical':'illustrated',theme:params.get('theme')==='light'?'light':'dark',labels:params.get('labels')!=='0',labelMode:params.get('detail')==='1'?'full':'poster',mode:initialMode,layout:params.get('layout')==='column'?'column':'catalog',tidalStage:['compact','inflating','overflow'].includes(params.get('stage'))?params.get('stage'):'overflow',surface:params.get('surface')!=='matte',poster:params.get('poster')==='1',luminosity:params.get('lum')!=='0',animate:params.get('flow')==='1'||(params.get('poster')!=='1'&&params.get('animate')!=='0'&&params.get('flow')!=='0'),ready:false};
 if(state.poster)document.body.classList.add('poster');
 const fullViews=new Set(state.poster?Object.keys(sceneSteps):[]);
 const hasFullDiagram=mode=>mode==='merger'||mode==='tides'||mode==='inflated';
@@ -131,6 +131,7 @@ function updateAGNView(){
  const axis=diskAxis.set(0,1,0).transformDirection(objects.smbh.matrixWorld);
  const inclination=THREE.MathUtils.radToDeg(Math.acos(Math.min(1,Math.abs(viewDirection.dot(axis)))));
  const reference=physical?physicalScales.describePhysicalRadius(distance):physicalScales.describeIllustratedView(distance,inclination);
+ document.querySelector('#enterOverview').hidden=reference.region!=='Inner accretion disk';
  const region=reference.region;
  const distanceText=physical?'Camera distance '+reference.distanceText:reference.distanceText;
  const angle=Math.round(inclination)+'° from the disk axis';
@@ -140,7 +141,7 @@ function updateAGNView(){
  syncFlightUI();
 }
 function startAutomaticFlight(){
- if(state.mode==='agn'&&params.get('fly')==='1'&&!state.poster&&!devEditor?.enabled)flight.play({automatic:true});
+ if(state.mode==='agn'&&params.get('fly')==='1'&&!state.poster)flight.play({automatic:true});
 }
 function enterView(){
  if(state.mode!=='agn'){posterCamera();return;}
@@ -483,7 +484,7 @@ function syncViewURL(){
  if(!state.poster&&fullViews.has(sceneKey(state.mode)))url.searchParams.set('guide','0');else url.searchParams.delete('guide');
  if(growthLesson()&&state.growthMix!==.7)url.searchParams.set('mix',String(state.growthMix));else url.searchParams.delete('mix');
  if(isTidalMode(state.mode)&&state.overflowWidth!==defaultOverflowWidth)url.searchParams.set('width',String(state.overflowWidth));else url.searchParams.delete('width');
- for(const [name,value] of Object.entries({mode:sceneKey(state.mode),view:isTidalMode(state.mode)?(lessonActive()?tidalViewPreference:state.mode==='inflated'?'star':'orbit'):null,layout:state.layout,theme:state.theme,scale:state.mode==='agn'&&state.scale==='physical'?'physical':null,stage:isTidalMode(state.mode)&&(!lessonActive()||tidalViewPreference==='orbit')?state.tidalStage:null,dev:devEditor?.enabled?'1':null})){
+ for(const [name,value] of Object.entries({mode:sceneKey(state.mode),view:isTidalMode(state.mode)?(lessonActive()?tidalViewPreference:state.mode==='inflated'?'star':'orbit'):null,layout:state.layout,theme:state.theme,scale:state.mode==='agn'&&state.scale==='physical'?'physical':null,stage:isTidalMode(state.mode)&&(!lessonActive()||tidalViewPreference==='orbit')?state.tidalStage:null,dev:null})){
   if(value===null)url.searchParams.delete(name);else url.searchParams.set(name,value);
  }
  if(url.href!==location.href)history.replaceState(null,'',url);
@@ -521,7 +522,6 @@ function setActiveCamera(){
  controls.minDistance=unified?5:0;
  controls.maxDistance=unified?(state.scale==='physical'?physicalScales.AGN_SCALES.startDistance*2.5:800):Infinity;
  if(unified&&state.scale!=='physical'){camera.near=.12;camera.far=2400;camera.updateProjectionMatrix();}
- devEditor?.setCamera(camera);
 }
 function setSpatialScale(value){
  if(!['physical','illustrated'].includes(value)||value===state.scale)return;
@@ -581,7 +581,7 @@ function placeLabels(){const w=host.clientWidth,h=host.clientHeight;
 function applyDiagramDetail(){
  document.body.dataset.labelDetail=state.labelMode;
  if(state.mode!=='overview')return;
- const full=state.labelMode==='full'||devEditor?.enabled;
+ const full=state.labelMode==='full';
  for(const id of ['proto_left','proto_right'])if(objects[id])objects[id].visible=full;for(const child of allArrows.children)if(child.name==='accretion_left')child.visible=full;
  for(const child of allArrows.children)if(['post_merger','accretion_right'].includes(child.name))child.visible=full;
  const downstream=tidalGroup.getObjectByName('possible_downstream');if(downstream)downstream.visible=full;
@@ -781,28 +781,6 @@ function prepareEditableScene(){
 }
 function updateSceneAnchors(){if(anchorsDirty){sceneLesson?.update?.();sceneLayout?.update();anchorsDirty=false;}}
 let anchorsDirty=true;
-function initializeEditor(){
- const control=(id,label,max,step=.05,min=0)=>({id,label,min,max,step,defaultValue:defaultSettings[id],get:()=>modelSettings[id],set:value=>{
-  modelSettings[id]=value;if(id==='keyLight')key.intensity=value;dirty=true;
- }});
- devEditor=createDevEditor({
-  THREE,scene,camera,renderer,controls,container:stage,toggleButton:document.querySelector('#devToggle'),
-  getContext:()=>({mode:state.mode==='agn'&&state.scale==='physical'?'agn_physical':state.mode,layout:state.layout}),
-  getObjects:()=>sceneLayout?.items||[],
-  getParameters:()=>[
-   control('flowSpeed','Flow speed',3),...(agnEnvironment?[]:[control('keyLight','Key light',6)]),
-   ...(agnEnvironment?[
-    control('dustDensity','Dust density',2),control('nlrBrightness','Narrow-line gas emission',2),
-    control('skyBrightness','Stars and galaxies',2)
-   ]:[]),
-   ...(coreFields.length?[control('dynamo',state.mode==='growth'?'Dynamo texture':'Core mixing · dynamo',2)]:[]),
-   ...(['overview','growth','merger','tides'].includes(state.mode)?[control('wind',state.mode==='tides'?'L1 overflow':'Mass loss',2)]:[]),
-   ...(bhCaps.length?[control('spin','Disk rotation',2),control('beaming','Doppler contrast',2)]:[]),
-   ...(smbhJet?[control('jet','Jet strength',2),control('jetLength','Jet length',2,.05,.25)]:[])
-  ],
-  onChange:()=>{anchorsDirty=true;dirty=true;},onEnabled:enabled=>{if(enabled&&state.mode==='agn')flight.pause();syncViewURL();dirty=true;}
- });
-}
 function rebuild(){
  disposeWorld();
  applyTheme(state.theme);
@@ -825,7 +803,7 @@ function rebuild(){
  if(state.mode==='tides'&&lessonActive())sceneLesson=createTidalOrbitLesson({
   THREE,world,star:objects.asset_tidal_inflated,hole:objects.asset_bh,theme:state.theme,steps:INFLATION_STEPS
  });
- devEditor?.refresh();applyLessonStep();applyOverflowWidth();syncControls();anchorsDirty=true;
+ applyLessonStep();applyOverflowWidth();syncControls();anchorsDirty=true;
  document.querySelector('footer span').textContent=sceneCredit();dirty=true;
 }
 function sceneBackground(){return state.theme==='dark'&&(state.mode==='disk'||state.mode==='agn')?'#030507':palette.bg;}
@@ -857,7 +835,10 @@ function frame(now){
  requestAnimationFrame(frame);
  const elapsed=lastFrameTime===null?0:Math.min((now-lastFrameTime)/1000,.25);lastFrameTime=now;
  if(document.hidden||observationArchive.open)return;
- if(state.mode==='agn'&&flight.update(now))dirty=true;
+ if(state.mode==='agn'&&flight.update(now)){
+  dirty=true;
+  if(flight.getState().reason==='complete'){setMode('overview');return;}
+ }
  if(state.animate&&modelSettings.flowSpeed>0){
   const dt=elapsed*modelSettings.flowSpeed;artistClock+=dt;diskClock+=dt*modelSettings.spin;mixingClock+=dt*modelSettings.dynamo;
   dirty=true;
@@ -1001,6 +982,8 @@ flightToggle.onclick=()=>{
  else if(progress>=1)flight.replay();
  else flight.play();
 };
+document.querySelector('#enterOverview').onclick=()=>setMode('overview');
+flightProgress.onchange=()=>{if(Number(flightProgress.value)===1000)setMode('overview');};
 flightProgress.oninput=()=>flight.setProgress(Number(flightProgress.value)/1000);
 document.querySelector('#componentSelect').onchange=e=>setMode(e.target.value);
 document.querySelector('#posterCamera').onclick=posterCamera;document.querySelector('#threeQuarter').onclick=exploreCamera;
@@ -1015,9 +998,8 @@ function setFlowAnimation(enabled){state.animate=Boolean(enabled);lastFrameTime=
 new ResizeObserver(size).observe(host);
 window.addEventListener('resize',size);
 document.body.dataset.mode=state.mode;
-initializeEditor();setActiveCamera();rebuild();size();enterView();
+setActiveCamera();rebuild();size();enterView();
 window.agnScene={get flight(){return flight;},state};
-if(params.get("dev")==="1")devEditor.setEnabled(true);
 requestAnimationFrame(frame);
 requestAnimationFrame(()=>{render();state.ready=true;window.__SCENE_READY__=true;document.querySelector('#loading').classList.add('hidden');
  startAutomaticFlight();});

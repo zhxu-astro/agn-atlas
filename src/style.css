@@ -142,3 +142,9 @@ body[data-mode=agn]:has(.view-options[open]) #lumLegend{display:none}
 }
 
 
+
+#papersButton,#enterOverview,#papers button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+#enterOverview{pointer-events:auto;margin-top:7px}
+#papers{box-sizing:border-box;width:min(460px,92vw);max-height:80vh;overflow:auto;padding:24px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+#papers::backdrop{background:#07151dcc}
+#papers h2{margin:0;font-size:21px}#papers ul{padding:0;list-style:none}#papers li{margin:16px 0}#papers a{color:var(--ink)}#papers small{display:block;margin-top:4px;color:var(--muted)}
